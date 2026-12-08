@@ -439,9 +439,9 @@ static void input(void)
 /* ------------------------------------------------------------- screen --- */
 #define HDR_H 28
 #define MAIN_Y 28
-#define MAIN_H 144
-#define KNB_Y 172
-#define KNB_H 68
+#define MAIN_H 70 /*JSM 144*/
+#define KNB_Y 92 /*JSM 172*/
+#define KNB_H 148 /*JSM 68*/
 
 static uint32_t hash(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
 
@@ -626,83 +626,87 @@ static void draw_main(void)
         }
     }
     {   /* the instrument, large: its name at the left in the biggest face that fits, its kanji at the right
-         * (Suiko-style), both centred on the band y 34..82; a name of four characters or more takes the smaller
-         * face (1.0.8: クラリネット); a patch sent from outside has no kanji */
-        const char *name = (const char *)fm_patch_label, *ja = fm_patch_custom ? "" : FM_PATCH_JA_LCD[proj.par[P_VOICE]];
-        const felucca_font_t *jf = ja[0] && ja[1] && ja[2] && ja[3] ? &FONT_JPM : &FONT_JPL;
-        int32_t jw = *ja ? text_w(jf, ja) : 0, room = 240 - 24 - (jw ? jw + 10 : 0);
+         * (Suiko-style), both centered on the band y 38..90; a patch sent from outside has no kanji */
+        // JSM remove kanji
+        const char *name = (const char *)fm_patch_label; //, *ja = fm_patch_custom ? "" : FM_PATCH_JA_LCD[proj.par[P_VOICE]];
+        int32_t jw = 0/* *ja ? text_w(&FONT_JPL, ja) : 0*/, room = 240 - 24 - (jw ? jw + 10 : 0);
         const felucca_font_t *f = text_w(&FONT_L, name) <= room ? &FONT_L : text_w(&FONT_M, name) <= room ? &FONT_M : &FONT_B;
-        cv_text(12, 58 - f->h / 2, f, name, fm_patch_custom ? K_KOTO : K_TEXT);
-        if (jw)
-            cv_text(240 - 12 - jw, 58 - jf->h / 2, jf, ja, K_TEXT);
+        cv_text(12, 64 - 16 /*JSM*/ - f->h / 2, f, name, fm_patch_custom ? K_KOTO : K_TEXT);
+        //if (jw)
+        //    cv_text4(240 - 12 - jw, 64 - 16 /*JSM*/ - FONT_JPL.h / 2, &FONT_JPL, ja, K_TEXT);
     }
-    draw_keys(86, 100);
-    for (i = 0; i < FM_NWHITE; i++)              /* the panel's names under the lower keys: 水 乙 一 二 三 三′ 五 六 七 八, 三 the reference */
-        if (FM_KANJI_KEY_LABEL[i][0])
-            text_c(12 + i * 14, 114, &FONT_JPS, FM_KANJI_KEY_LABEL[i], i == 5 ? K_TEXT : K_DIM);
-    draw_voice_slider(131);
-    if (lp_state != LP_IDLE) {                   /* the loop: where it is in its length (recording: in the ruler's) */
-        int rec = lp_state == LP_REC || lp_state == LP_DUB;
-        cv_round(12, 141, 216, 3, 1, K_LINE);
-        cv_round(12, 141, (int32_t)(lp_q * 4u) + 4, 3, 1, rec ? K_KOTO : lp_state == LP_STOP ? K_DIM : K_TONIC);
-    }
+    //draw_keys(98, 22);
+    //for (i = 0; i < FM_NWHITE; i++)              /* the degree under each key, the tonics' row marked */
+    //    text_c(12 + i * 14, 124, &FONT_XS, DEG_NAME[i % 5], (i % 5) ? K_DIM : K_TEXT);
     cv_blit(0, MAIN_Y);
 }
 
-static void draw_knobs(void)
+static void draw_knobs(void) // JSM for FuMi screen
 {
     uint32_t h = hash(2166136261u, ui.view | (uint32_t)ui.touched << 8), i;
     int now_touch = plat_ms() < ui.touch_until;
+    int32_t total_h = KNB_H;
+    int32_t row_h, pad_y = 4, inner_x = 8, inner_w = 224;
+
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)proj.par[VIEW_KNOB[ui.view][i]]);
     h = hash(h, (uint32_t)now_touch);
     if (h == ui.sig[2])
         return;
     ui.sig[2] = h;
-    cv_begin(240, KNB_H, K_BG);
-    cv_round(4, 2, 232, KNB_H - 6, 6, K_PANEL);
+
+    row_h = (total_h - pad_y * 2) / 4;
+
+    cv_begin(240, total_h, K_BG);
+    cv_round(4, pad_y, 232, total_h - pad_y * 2, 6, K_BG);
+
     for (i = 0; i < 4; i++) {
         int p = VIEW_KNOB[ui.view][i], lo, hi, v;
         const fm_param_t *pi;
-        int32_t x = (int32_t)i * 60, cx = x + 30, bw;
+        int32_t ry = pad_y + (int32_t)i * row_h;
+        int32_t ty = ry ;
+        int32_t bar_y = ry + row_h - 11;
+        int32_t bw, lw, vw;
         int hot = now_touch && ui.touched == (int)i;
         char t[16];
-        if (p == K_NONE) {
-            if (ui.view == V_LOOP && i == 3) {     /* the ruler's length as a time (1.1.0): 256 beats at 20 read as 12:48 */
-                cv_rect(x, 14, 1, KNB_H - 30, K_LINE);
-                text_c(cx, 6, &FONT_XS, "Length", K_DIM);
-                fm_loop_ruler_text(proj.par[P_LOOP_BPM], proj.par[P_LOOP_BEATS], t);
-                text_c(cx, 22, &FONT_M, t, K_TEXT);
-            }
+
+        if (p == K_NONE)
             continue;
-        }
+
         pi = fm_param_info(p);
         lo = pi->lo;
         hi = pi->hi;
         v = proj.par[p];
-        if (i)
-            cv_rect(x, 14, 1, KNB_H - 30, K_LINE);
-        text_c(cx, 6, &FONT_XS, pi->name, hot ? K_TEXT : K_DIM);
         fm_param_text(p, v, t);
-        {
-            const char *q = t;
-            int lower = 0;
-            for (; *q; q++)
-                lower |= *q >= 'a' && *q <= 'z';
-            if (lower || text_w(&FONT_M, t) > 56)
-                text_c(cx, 26, &FONT_B, t, hot ? K_KOTO : K_TEXT);
-            else
-                text_c(cx, 22, &FONT_M, t, hot ? K_KOTO : K_TEXT);
-        }
-        bw = hi > lo ? (int32_t)(44 * (v - lo) / (hi - lo)) : 0;
-        cv_round(cx - 22, 50, 44, 6, 3, K_LINE);
+
+        /*if (i)
+            cv_rect(inner_x, ry, inner_w, 1, K_LINE);
+        */
+        /* Label à gauche, valeur à droite en FONT_M via text_c + text_w */
+        lw = text_w(&FONT_M, pi->name);
+        vw = text_w(&FONT_M, t);
+        text_c(inner_x + lw / 2, ty, &FONT_M, pi->name, hot ? K_KOTO : K_TEXT);
+        text_c(240 - inner_x - vw / 2, ty, &FONT_M, t, hot ? K_KOTO : K_TEXT);
+
+        /* Barre de progression sur la largeur intérieure */
+        bw = hi > lo ? (int32_t)(inner_w * (v - lo) / (hi - lo)) : 0;
+        cv_round(inner_x, bar_y, inner_w, 6, 3, K_LINE);
         if (lo < 0) {
-            int32_t m = cx - 22 + 44 * (0 - lo) / (hi - lo), e = cx - 22 + bw;
-            cv_round(e < m ? e : m, 50, (e < m ? m - e : e - m) + 6, 6, 3, hot ? K_KOTO : K_TONIC);
+            int32_t m = inner_x + inner_w * (0 - lo) / (hi - lo);
+            int32_t e = inner_x + bw;
+            int32_t bx = e < m ? e : m;
+            int32_t bww = (e < m ? m - e : e - m) + 6;
+            if (bww > inner_w)
+                bww = inner_w;
+            cv_round(bx, bar_y, bww, 6, 3, hot ? K_KOTO : K_TONIC);
         } else if (bw) {
-            cv_round(cx - 22, 50, bw < 6 ? 6 : bw, 6, 3, hot ? K_KOTO : K_TONIC);
+            int32_t bww = bw < 6 ? 6 : bw;
+            if (bww > inner_w)
+                bww = inner_w;
+            cv_round(inner_x, bar_y, bww, 6, 3, hot ? K_KOTO : K_TONIC);
         }
     }
+
     cv_blit(0, KNB_Y);
 }
 
