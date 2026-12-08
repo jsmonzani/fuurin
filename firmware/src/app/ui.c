@@ -638,6 +638,12 @@ static void draw_main(void)
     //draw_keys(98, 22);
     //for (i = 0; i < FM_NWHITE; i++)              /* the degree under each key, the tonics' row marked */
     //    text_c(12 + i * 14, 124, &FONT_XS, DEG_NAME[i % 5], (i % 5) ? K_DIM : K_TEXT);
+    //draw_voice_slider(131);
+    if (lp_state != LP_IDLE) {                   /* the loop: where it is in its length (recording: in the ruler's) */
+        int rec = lp_state == LP_REC || lp_state == LP_DUB;
+        cv_round(12, 1, 216, 3, 1, K_LINE);
+        cv_round(12, 1, (int32_t)(lp_q * 4u) + 4, 3, 1, rec ? K_KOTO : lp_state == LP_STOP ? K_DIM : K_TONIC);
+    }    
     cv_blit(0, MAIN_Y);
 }
 

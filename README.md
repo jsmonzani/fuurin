@@ -1,5 +1,5 @@
 
-# FuMi-1 plus
+# Fuurin
 
 A small extension to [FuMi-1](https://github.com/cartesive/fumi-1/) by cartesive and not officially affiliated to the project.
 
