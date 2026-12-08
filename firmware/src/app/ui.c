@@ -573,7 +573,7 @@ static void draw_main(void)
 {
     char t[16];
     uint32_t h = hash(2166136261u, ui.view), s;
-    int i;
+    //int i; //JSM
     for (s = 0; s < FM_NKEY; s++)
         h = hash(h, (uint32_t)(fm_key_level[s] * 24.0f));
     uint32_t lp_state = fm_loop_state, lp_len = fm_loop_len, lp_pos = fm_loop_pos, lp_q;   /* one read each */
