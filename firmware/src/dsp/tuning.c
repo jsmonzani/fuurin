@@ -7,6 +7,7 @@ const uint8_t TN_SCALE[SC_N][5] = {
     {0, 1, 5, 7, 8},                /* IN 陰: mi fa la ti do (the ST-50's lower row) */
     {0, 2, 5, 7, 9},                /* YO 陽: fa and do raised a semitone */
     {0, 3, 5, 7, 10},               /* MIN'YO 民謡: fa and do raised a whole tone */
+    {0, 2, 4, 7, 9}                 // JSM Pentatonic Major
 };
 const uint8_t TN_UPPER[5] = {2, 3, 6, 9, 10};   /* fa# sol ti-flat do# re (docs/research/10) */
 
@@ -29,7 +30,7 @@ const char *const TN_HON_NAME[TN_NHON] = {"\xe6\xb0\xb4" "4", "\xe6\xb0\xb4" "3"
                                           "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"};
 const char *const TN_HON_ASCII[TN_NHON] = {"S4", "S3", "S2", "S1", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"};
 const char *const TN_NAME[TN_N] = {"EQUAL", "SUIKO", "KOTO", "USER"};
-const char *const SC_NAME[SC_N] = {"IN", "YO", "MIN'YO"};
+const char *const SC_NAME[SC_N] = {"IN", "YO", "MIN'YO", "P.MAJ"};
 
 void tuning_defaults(tuning_t *t)
 {

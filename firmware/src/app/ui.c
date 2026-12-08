@@ -494,7 +494,7 @@ static void draw_header(void)
         static const char *const TAG[4] = {"VIB", "TRILL", "MONO", "ORN"};
         static const char *const LTAG[LP_NSTATE] = {"", "ARM", "REC", "LOOP", "DUB", "STOP"};
         int on[4] = {proj.par[P_VIB_ON], proj.par[P_TRILL_ON], proj.par[P_MONO], proj.par[P_BLACK]}, i;
-        const char *title = ui.view == V_HOME ? "FuMi-1" : VIEW_NAME[ui.view];
+        const char *title = ui.view == V_HOME ? "Fuurin" : VIEW_NAME[ui.view];
         int32_t x = 10, left = 10 + text_w(&FONT_B, title) + 8;   /* tags never run into the title: the rest are dropped */
         cv_text(x, 6, &FONT_B, title, K_TEXT);
         x = 232;

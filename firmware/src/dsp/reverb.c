@@ -99,6 +99,9 @@ static void plate_init(void)
 
 static void plate_size(float v01)                      /* the plate's decay: a small room to a long hall */
 {
-    pl_decay = 0.35f + 0.55f * v01;
-    pl_dd2 = fm_clampf(pl_decay + 0.15f, 0.25f, 0.5f);
+    /*pl_decay = 0.35f + 0.55f * v01;
+    pl_dd2 = fm_clampf(pl_decay + 0.15f, 0.25f, 0.5f);*/
+    /* JSM Passe d'un maximum de 0.90f à 0.985f (courbe exponentielle ou linéaire poussée) */
+    pl_decay = 0.50f + 0.485f * v01; 
+    pl_dd2 = fm_clampf(pl_decay + 0.15f, 0.25f, 0.65f); // Plus de diffusion dans la queue    
 }
