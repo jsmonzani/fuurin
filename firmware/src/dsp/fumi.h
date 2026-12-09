@@ -21,7 +21,7 @@
 #include "tuning.h"
 
 #define FM_SR 44100.0f
-#define FM_NVOICE 8
+#define FM_NVOICE 16
 #define FM_NWHITE 16
 #define FM_NBLACK 11
 #define FM_NKEY (FM_NWHITE + FM_NBLACK)          /* fm_key ids: 0..15 white, 16..26 black */

@@ -583,6 +583,7 @@ static void draw_main(void)
     h = hash(hash(h, (uint32_t)proj.par[P_HON] | (uint32_t)proj.par[P_VOICE] << 8 | (uint32_t)proj.par[P_TUNING] << 16 |
                           (uint32_t)proj.par[P_SCALE] << 20 | (uint32_t)(proj.par[P_OCTAVE] + 1) << 24),
              (uint32_t)(fm_bend_cents * 4.0f + 1000.0f) | (uint32_t)fm_patch_custom << 16 | lp_state << 20 | lp_q << 24);
+    h = hash(h, (uint32_t)fm_nvoices); // JSM redraw when the number of active voices changes
     for (s = 0; s < 10u && fm_patch_label[s]; s++)   /* the whole name: the render adopts a patch a frame after the
                                                       * slot changes, and Sho and Shakuhachi start alike (1.0.3) */
         h = hash(h, (uint32_t)fm_patch_label[s] | s << 8);
@@ -593,18 +594,18 @@ static void draw_main(void)
     {   /* 本数, big, with the note 三 sounds; the voice; the tuning and the scale */
         int san = 53 + proj.par[P_HON] + 12 * proj.par[P_OCTAVE];
         int32_t x = 12;
-        x = cv_text(x, 2, &FONT_L, TN_HON_ASCII[proj.par[P_HON]], K_TEXT);
-        cv_text(x + 4, 20, &FONT_XS, "HON", K_DIM);
-        t[0] = 0;
+        // x = cv_text(x, 2, &FONT_L, TN_HON_ASCII[proj.par[P_HON]], K_TEXT);
+        // cv_text(x + 4, 20, &FONT_XS, "HON", K_DIM);
         {
             const char *n = NOTE_NAME[((san % 12) + 12) % 12];
             int k = 0;
-            while (*n)
+            while (*n && k < 10)
                 t[k++] = *n++;
             t[k++] = (char)('0' + (san / 12 - 1));
-            t[k] = 0;
+            t[k++] = ' ';
+            itoa_u((uint32_t)fm_nvoices, t + k);
         }
-        cv_text(x + 4, 4, &FONT_S, t, K_DIM);
+        cv_text(x, 2, &FONT_L, t, K_DIM);
         if (fm_bend_cents != 0.0f) {           /* the bend: a small dial beside the key number */
             int32_t cx = 110, bw = (int32_t)(fm_bend_cents * 0.16f);
             cv_round(cx - 20, 14, 40, 6, 3, K_LINE);
@@ -617,12 +618,12 @@ static void draw_main(void)
             while (*a)
                 line[k++] = *a++;
             line[k++] = ' ';
-            line[k++] = '/';
-            line[k++] = ' ';
+            /* line[k++] = '/';
+            line[k++] = ' ';*/
             while (*b)
                 line[k++] = *b++;
             line[k] = 0;
-            cv_text(240 - 12 - text_w(&FONT_XS, line), 6, &FONT_XS, line, K_DIM);
+            cv_text(240 - 12 - text_w(&FONT_M, line), 6, &FONT_M, line, K_DIM);
         }
     }
     {   /* the instrument, large: its name at the left in the biggest face that fits, its kanji at the right
@@ -724,7 +725,9 @@ static void leds(void)
     b |= 1u << VIEW_BTN[ui.view];
     if (lp == LP_REC || lp == LP_DUB || (lp == LP_ARMED && (plat_ms() / 250u) & 1u))   /* REC: lit, blinking when armed */
         b |= 1u << B_REC;
-    if (lp == LP_PLAY || lp == LP_DUB)
+    //if (lp == LP_PLAY || lp == LP_DUB)
+    //    b |= 1u << B_PLAY;
+    if (lp == LP_PLAY) // JSM REC doesn't switch OVERDBUB anymore.
         b |= 1u << B_PLAY;
     plat_play_red(lp == LP_REC || lp == LP_DUB);
     if (proj.par[P_VIB_ON])
@@ -748,7 +751,7 @@ static void leds(void)
         for (i = 0; i < FM_NBLACK && i < 32u; i++)
             if (fm_loop_layer_mask >> i & 1u)
                 k |= 1u << BLACK_K[i];
-    plat_glow(proj.leds == 1);
+    plat_glow(0/*proj.leds == 1*/); // JSM no fainted glow
     plat_leds(b, k);
 }
 
