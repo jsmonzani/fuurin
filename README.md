@@ -1,12 +1,15 @@
 
 # Fuurin
+- More patches (no more than 32 or there will be problems!)
+- Longer reverb
+- Larger UI
+- Loop layers: while pressing on SEQ, you can switch on and off the various layers with the black keys (they light up to show if a layer is active or not).
+- MIDI out on the looper (each layer on its MIDI channel). 
 
 A small extension to [FuMi-1](https://github.com/cartesive/fumi-1/) by cartesive and not officially affiliated to the project.
 
 ## What it adds 
-While playing with FuMi, I found myself wanting to switch on / off the various layers of a loop. I've changed the code so that while pressing on SEQ, you can switch on and off the various layers with the black keys (they light up to show if a layer is active or not).
 
-Similarly, I really wanted a MIDI out on the looper (each layer on its MIDI channel). 
 
 **Install at your own risk, I take not responsibility if something goes wrong.** Tested on real hardware, works as expected.
 
